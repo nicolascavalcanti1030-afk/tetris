@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tetris Neon</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div id="game-container">
+    <div id="side-panel">
+      <h1>TETRIS</h1>
+      
+      <div class="info-box">
+        <p>SCORE</p>
+        <span id="score">0</span>
+      </div>
+
+      <div class="info-box">
+        <p>LINHAS</p>
+        <span id="lines">0</span>
+      </div>
+
+      <div class="info-box">
+        <p>NÍVEL</p>
+        <span id="level">1</span>
+      </div>
+
+      <div class="info-box">
+        <p>PRÓXIMA</p>
+        <canvas id="nextCanvas" width="100" height="100"></canvas>
+      </div>
+    </div>
+    <div class="button-group">
+        <button id="btnRotate" type="button">🔄 Girar</button>
+        <button id="btnDrop" type="button">⬇️ Apressar</button>
+      </div>
+    </div>
+
+    <!-- Canvas do Jogo -->
+    <canvas id="tetrisCanvas" width="300" height="600"></canvas>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
+
+    <!-- Canvas do Jogo -->
+    <canvas id="tetrisCanvas" width="300" height="600"></canvas>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
