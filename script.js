@@ -73,7 +73,6 @@ function createMatrix(w, h) {
   return matrix;
 }
 
-// Clonagem profunda da peça para não alterar a matriz original ao girar
 function createPiece(type) {
   return SHAPES[type].map(row => [...row]);
 }
@@ -93,7 +92,7 @@ function playerReset() {
     player.lines = 0;
     player.level = 1;
     dropInterval = 1000;
- updateScore();
+    updateScore();
   }
   drawNextPiece();
 }
@@ -208,18 +207,20 @@ function playerHardDrop() {
   dropCounter = 0;
 }
 
-// Rotação da matriz
+// Rotação bidirecional (1 = horário, -1 = anti-horário)
 function rotate(matrix, dir) {
   for (let y = 0; y < matrix.length; ++y) {
     for (let x = 0; x < y; ++x) {
       [matrix[x][y], matrix[y][x]] = [matrix[y][x], matrix[x][y]];
     }
   }
-  if (dir > 0) matrix.forEach(row => row.reverse());
-  else matrix.reverse();
+  if (dir > 0) {
+    matrix.forEach(row => row.reverse());
+  } else {
+    matrix.reverse();
+  }
 }
 
-// Giro da peça com prevenção de travamento nas paredes
 function playerRotate(dir) {
   const pos = player.pos.x;
   let offset = 1;
@@ -241,10 +242,12 @@ function updateScore() {
   levelElement.innerText = player.level;
 }
 
-// TECLAS
+//  CONTROLES DE TECLADO
 document.addEventListener('keydown', event => {
   if (event.key === 'r' || event.key === 'R' || event.key === 'ArrowUp') {
-    playerRotate(1);
+    playerRotate(1);  // Girar no sentido horário
+  } else if (event.key === 'q' || event.key === 'Q') {
+    playerRotate(-1); // Girar no sentido anti-horário (Q)
   } else if (event.code === 'Space') {
     event.preventDefault();
     playerHardDrop();
@@ -257,16 +260,60 @@ document.addEventListener('keydown', event => {
   }
 });
 
-//  BOTÕES NA TELA
-document.getElementById('btnRotate').addEventListener('click', () => {
-  playerRotate(1);
-});
+// TOUCH / CLIQUE (Suporta os 2 botões de virar)
+const bindTouch = (id, action) => {
+  const el = document.getElementById(id);
+  if (!el) return;
+  
+  const handleAction = (e) => {
+    e.preventDefault();
+    action();
+  };
 
-document.getElementById('btnDrop').addEventListener('click', () => {
-  playerHardDrop();
-});
+  el.addEventListener('touchstart', handleAction, { passive: false });
+  el.addEventListener('click', handleAction);
+};
 
-// LOOP DE ANIMAÇÃO
+// Vincula o botão clássico (se ainda existir) ou os dois botões novos
+bindTouch('btnRotate', () => playerRotate(1));
+bindTouch('btnRotateRight', () => playerRotate(1));
+bindTouch('btnRotateLeft', () => playerRotate(-1));
+
+bindTouch('btnDrop', () => playerHardDrop());
+bindTouch('btnLeft', () => playerMove(-1));
+bindTouch('btnRight', () => playerMove(1));
+bindTouch('btnDown', () => playerDrop());
+
+// GESTOS DIRETO NA TELA
+let touchStartX = 0;
+let touchStartY = 0;
+
+canvas.addEventListener('touchstart', e => {
+  touchStartX = e.touches[0].clientX;
+  touchStartY = e.touches[0].clientY;
+}, { passive: true });
+
+canvas.addEventListener('touchend', e => {
+  const touchEndX = e.changedTouches[0].clientX;
+  const touchEndY = e.changedTouches[0].clientY;
+  
+  const diffX = touchEndX - touchStartX;
+  const diffY = touchEndY - touchStartY;
+
+  if (Math.abs(diffX) > Math.abs(diffY)) {
+    if (Math.abs(diffX) > 30) {
+      if (diffX > 0) playerMove(1);
+      else playerMove(-1);
+    }
+  } else {
+    if (Math.abs(diffY) > 30) {
+      if (diffY > 0) playerDrop();
+      else playerRotate(1);
+    }
+  }
+}, { passive: true });
+
+// LOOP
 function update(time = 0) {
   const deltaTime = time - lastTime;
   lastTime = time;

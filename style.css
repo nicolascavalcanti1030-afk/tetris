@@ -107,3 +107,31 @@ h1 {
 .button-group button:active {
   transform: scale(0.95);
 }
+#controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 15px;
+  align-items: center;
+}
+
+.button-group {
+  display: flex;
+  gap: 10px;
+}
+
+.button-group button {
+  padding: 12px 18px;
+  font-size: 16px;
+  border-radius: 8px;
+  border: none;
+  background: #333;
+  color: #fff;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+.button-group button:active {
+  background: #00f0ff;
+  color: #000;
+}
